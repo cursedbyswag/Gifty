@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09090d">
+<title>GIFTY — Gifts for everyone</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#09090d;--panel:#121219;--panel2:#191923;--line:rgba(255,255,255,.08);--text:#f7f5ff;--muted:#88869a;--purple:#9565ff;--pink:#e879ff;--green:#51dfad;--radius:22px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}.app{max-width:1100px;margin:auto;padding:20px 20px 100px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 0 25px;border-bottom:1px solid var(--line)}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1.5px}.logo span{color:var(--purple)}
+.diamond{background:linear-gradient(135deg,#9a6aff,#6144d9);border:1px solid #b69aff;color:white;border-radius:14px;padding:10px 15px;font-weight:800}
+button:disabled{opacity:.5;cursor:not-allowed}.primary{border:0;background:linear-gradient(135deg,#9b6aff,#7545e9);color:white;padding:13px 18px;border-radius:13px;font-weight:750}
+.secondary{border:1px solid var(--line);background:var(--panel2);color:white;padding:12px 16px;border-radius:13px}
+input{width:100%;padding:14px 15px;border-radius:13px;background:#0c0c13;border:1px solid var(--line);color:white;outline:none}
+input:focus{border-color:var(--purple)}label{font-size:13px;color:var(--muted);display:block;margin:13px 0 7px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.auth{max-width:410px;margin:9vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px}
+.auth h1{font-size:34px;margin:5px 0}.auth .primary{width:100%;margin-top:20px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:17px 0}
+.tab{white-space:nowrap;padding:11px 16px;border-radius:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line)}
+.tab.active{background:#30204e;color:#d9c5ff;border-color:#8055d5}
+.hero{background:radial-gradient(ellipse at 90% 10%,#40216b 0%,transparent 55%),linear-gradient(135deg,#171124,#11111b);padding:27px;border-radius:25px;border:1px solid #382651;margin:20px 0}
+.hero h1{font-size:34px;margin:0 0 8px;letter-spacing:-1.5px}.hero p{color:#b5a9c8;margin:0}
+.section-title{font-size:22px;margin:27px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.gift{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:15px;text-align:center;min-width:0}
+.gift-art{height:115px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#34234c,#17131f 70%);border-radius:15px;margin-bottom:12px;overflow:hidden}
+.gift-art img{width:90px;height:90px;object-fit:contain}.gift h3{font-size:15px;margin:8px 0 5px}
+.gift .price{font-weight:800;color:#c5a5ff;margin:8px}.rarity{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#a78bfa}
+.gift button{width:100%;margin-top:9px;padding:10px 5px;font-size:12px}
+.profile{display:flex;align-items:center;gap:17px;flex-wrap:wrap}
+.avatar{width:82px;height:82px;border-radius:25px;object-fit:cover;background:#29223b;border:2px solid #7048a5}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+.stat{background:var(--panel2);padding:15px;border-radius:16px}.stat strong{display:block;font-size:22px;margin-top:7px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-box{width:100%;max-width:420px;background:#17151f;border:1px solid var(--line);border-radius:24px;padding:23px}
+.modal-box h2{margin-top:0}.notice{padding:12px 14px;background:#211a30;border-radius:12px;color:#d5c2ff;font-size:13px;margin:12px 0}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;background:#101016ed;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:10px 8px;z-index:5}
+.bottom-nav button{flex:1;max-width:140px;border:0;background:none;color:#89869a;padding:9px 3px;border-radius:12px;font-size:11px}
+.bottom-nav button.active{color:#c6a5ff;background:#261b39}.bottom-nav span{display:block;font-size:20px;margin-bottom:3px}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#252132;border:1px solid #614a85;padding:13px 19px;border-radius:13px;z-index:30;max-width:90%;text-align:center}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding:13px 13px 95px}.hero h1{font-size:28px}.gift-art{height:105px}}
+@media(min-width:1000px){.app{padding-top:25px}.hero{padding:40px}.gift-art{height:145px}}
+</style>
+</head>
+<body>
+<div id="authScreen" class="app">
+  <div class="auth">
+    <div class="logo">GIFTY<span>.</span></div><p class="muted">Your world of digital gifts.</p>
+    <div class="tabs">
+      <button class="tab active" id="loginTab" onclick="setAuthMode('login')">Вход</button>
+      <button class="tab" id="registerTab" onclick="setAuthMode('register')">Регистрация</button>
+    </div>
+    <div id="usernameField" class="hidden"><label>Твой username</label><input id="authUsername" placeholder="Например, vosxod"></div>
+    <label>Email</label><input id="authEmail" type="email" placeholder="example@mail.com">
+    <label>Пароль</label><input id="authPassword" type="password" placeholder="Минимум 6 символов">
+    <button class="primary" id="authButton" onclick="authenticate()">Войти</button>
+    <p class="small" id="authInfo">Войди в свой аккаунт GIFTY.</p>
+  </div>
+</div>
+<div id="mainApp" class="hidden">
+  <div class="app">
+    <header><div class="logo">GIFTY<span>.</span></div><div class="diamond">💎 <span id="headerBalance">0</span></div></header>
+    <nav class="tabs" id="topTabs">
+      <button class="tab active" onclick="showPage('home',this)">Главная</button>
+      <button class="tab" onclick="showPage('gifts',this)">🎁 Подарки</button>
+      <button class="tab" onclick="showPage('profile',this)">Профиль</button>
+      <button class="tab" onclick="showPage('history',this)">История</button>
+      <button class="tab hidden" id="adminTab" onclick="showPage('admin',this)">⚙️ Админ</button>
+    </nav>
+    <main>
+      <section id="page-home">
+        <div class="hero"><div class="small">WELCOME TO GIFTY</div><h1>Дарить — это красиво. 🎁</h1><p>Находи подарки, удивляй друзей и собирай коллекцию.</p><br><button class="primary" onclick="showPage('gifts')">Открыть подарки →</button></div>
+        <div class="card"><div class="row"><div><div class="muted small">ТВОЙ БАЛАНС</div><h1 style="margin:8px 0">💎 <span id="homeBalance">0</span></h1></div><div style="font-size:40px">💎</div></div><p class="small">Пополнять баланс может администратор GIFTY.</p></div>
+        <h2 class="section-title">Популярные подарки</h2><div class="grid" id="homeGifts"></div>
+      </section>
+      <section id="page-gifts" class="hidden"><div class="hero"><h1>Подарки 🎁</h1><p>Выбери подарок и отправь его кому-нибудь особенному.</p></div><div class="grid" id="giftGrid"></div></section>
+      <section id="page-profile" class="hidden">
+        <h2 class="section-title">Мой профиль</h2><div class="card">
+          <div class="profile"><img id="profileAvatar" class="avatar" src="https://api.dicebear.com/9.x/shapes/svg?seed=GIFTY" alt="Аватар"><div><h2 id="profileName">Пользователь</h2><div class="muted" id="profileUsername">@username</div><div class="small">Участник GIFTY</div></div></div>
+          <div class="stats"><div class="stat"><span class="muted small">Баланс</span><strong>💎 <span id="profileBalance">0</span></strong></div><div class="stat"><span class="muted small">Подарки</span><strong>🎁 <span id="profileGiftCount">0</span></strong></div></div>
+          <h3>Редактирование</h3><label>Username</label><input id="editUsername" placeholder="username">
+          <label>Аватарка</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+          <button class="primary" style="width:100%;margin-top:14px" onclick="saveProfile()">Сохранить профиль</button>
+          <button class="secondary" style="width:100%;margin-top:10px" onclick="logout()">Выйти из аккаунта</button>
+        </div><h2 class="section-title">Моя коллекция</h2><div class="grid" id="myCollection"></div>
+      </section>
+      <section id="page-history" class="hidden"><h2 class="section-title">История операций</h2><div class="card" id="historyList">Загрузка...</div></section>
+      <section id="page-admin" class="hidden">
+        <div class="hero"><h1>Admin panel ⚙️</h1><p>Управление экономикой GIFTY.</p></div>
+        <div class="card"><h3>Выдать или списать 💎</h3><label>Username пользователя</label><input id="adminUsername" placeholder="username">
+          <label>Количество 💎 (отрицательное число для списания)</label><input id="adminAmount" type="number" placeholder="100">
+          <label>Причина операции</label><input id="adminReason" placeholder="Бонус">
+          <button class="primary" style="width:100%;margin-top:15px" onclick="adminChange()">Выполнить операцию</button>
+        </div><h3 class="section-title">Пользователи</h3><button class="secondary" onclick="loadAdminUsers()">Обновить список</button><div class="card" id="adminUsers" style="margin-top:12px">Загрузка...</div>
+      </section>
+    </main>
+  </div>
+  <div class="bottom-nav">
+    <button class="active" onclick="showPage('home',this)"><span>⌂</span>Главная</button>
+    <button onclick="showPage('gifts',this)"><span>🎁</span>Подарки</button>
+    <button onclick="showPage('profile',this)"><span>👤</span>Профиль</button>
+    <button onclick="showPage('history',this)"><span>📋</span>История</button>
+  </div>
+</div>
+<div id="giftModal" class="modal hidden"><div class="modal-box">
+  <div class="row"><h2>Отправить подарок 🎁</h2><button class="secondary" onclick="closeModal()">✕</button></div>
+  <div id="modalGift" class="notice"></div><label>Username получателя</label><input id="recipientUsername" placeholder="@username">
+  <button class="primary" id="sendGiftButton" style="width:100%;margin-top:16px" onclick="confirmGift()">Отправить подарок</button>
+  <p class="small">Стоимость подарка будет списана с твоего баланса.</p>
+</div></div>
+<div id="toast" class="hidden"></div>
+<script>
+const SUPABASE_URL="https://xanstwoyqhnhmkjkjyww.supabase.co";
+const SUPABASE_KEY="sb_publishable_joWhkjZl-48aUs_Nhnw-Ew_-X2FsYzP";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,currentProfile=null,gifts=[],selectedGift=null,authMode="login",isAdmin=false,toastTimer;
+const rarityNames={common:"Обычный",rare:"Редкий",epic:"Эпический",legendary:"Легендарный"};
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add("hidden"),2800)}
+function setAuthMode(mode){authMode=mode;document.getElementById("loginTab").classList.toggle("active",mode==="login");document.getElementById("registerTab").classList.toggle("active",mode==="register");document.getElementById("usernameField").classList.toggle("hidden",mode!=="register");document.getElementById("authButton").textContent=mode==="login"?"Войти":"Создать аккаунт";document.getElementById("authInfo").textContent=mode==="login"?"Войди в свой аккаунт GIFTY.":"Придумай username, email и пароль."}
+async function authenticate(){
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,username=document.getElementById("authUsername").value.trim();
+ if(!email||!password){toast("Заполни email и пароль");return}if(password.length<6){toast("Пароль должен содержать минимум 6 символов");return}
+ const btn=document.getElementById("authButton");btn.disabled=true;
+ try{
+  if(authMode==="register"){
+   if(!/^[a-zA-Z0-9_]{3,24}$/.test(username))throw new Error("Username: 3–24 символа, только латиница, цифры и _");
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;
+   if(!data.session)toast("Аккаунт создан! Подтверди email и затем войди.");else toast("Добро пожаловать в GIFTY!");
+  }else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error}
+ }catch(e){toast(e.message)}finally{btn.disabled=false}
+}
+async function logout(){await db.auth.signOut();currentUser=null;currentProfile=null;document.getElementById("mainApp").classList.add("hidden");document.getElementById("authScreen").classList.remove("hidden")}
+async function initialize(){
+ const {data:{session}}=await db.auth.getSession();if(session)await loadApp(session.user);
+ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session)setTimeout(()=>loadApp(session.user),0);if(event==="SIGNED_OUT"){document.getElementById("mainApp").classList.add("hidden");document.getElementById("authScreen").classList.remove("hidden")}});
+}
+async function loadApp(user){
+ currentUser=user;document.getElementById("authScreen").classList.add("hidden");document.getElementById("mainApp").classList.remove("hidden");
+ try{const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();if(error)throw error;currentProfile=data;
+  const {data:adminData,error:adminError}=await db.rpc("is_admin");isAdmin=!adminError&&adminData===true;document.getElementById("adminTab").classList.toggle("hidden",!isAdmin);await refreshAll();
+ }catch(e){toast("Ошибка загрузки профиля: "+e.message)}
+}
+async function refreshAll(){await Promise.all([loadGifts(),loadProfile(),loadHistory()])}
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();if(error)throw error;currentProfile=data;
+ const balance=Number(data.diamonds);document.getElementById("headerBalance").textContent=balance.toLocaleString("ru-RU");document.getElementById("homeBalance").textContent=balance.toLocaleString("ru-RU");document.getElementById("profileBalance").textContent=balance.toLocaleString("ru-RU");document.getElementById("profileName").textContent=data.username;document.getElementById("profileUsername").textContent="@"+data.username;document.getElementById("editUsername").value=data.username;
+ document.getElementById("profileAvatar").src=data.avatar_url||"https://api.dicebear.com/9.x/shapes/svg?seed="+encodeURIComponent(data.username);
+}
+async function loadGifts(){const {data,error}=await db.from("gifts").select("*").eq("active",true).order("price");if(error)throw error;gifts=data||[];renderGifts()}
+function giftCard(g){
+ const image=g.image_url?`<img src="${escapeHTML(g.image_url)}" alt="${escapeHTML(g.name)}" onerror="this.style.display='none'">`:`<span style="font-size:57px">🎁</span>`;
+ return `<div class="gift"><div class="gift-art">${image}</div><div class="rarity">${escapeHTML(rarityNames[g.rarity]||g.rarity)}</div><h3>${escapeHTML(g.name)}</h3><div class="small">${escapeHTML(g.description||"Подарок GIFTY")}</div><div class="price">💎 ${Number(g.price).toLocaleString("ru-RU")}</div><button class="primary" onclick="openGift('${g.id}')">Подарить</button></div>`;
+}
+function renderGifts(){const html=gifts.map(giftCard).join("");document.getElementById("giftGrid").innerHTML=html||'<p class="muted">Подарков пока нет.</p>';document.getElementById("homeGifts").innerHTML=gifts.slice(0,4).map(giftCard).join("")}
+function openGift(id){selectedGift=gifts.find(g=>g.id===id);if(!selectedGift)return;document.getElementById("modalGift").innerHTML=`<strong>${escapeHTML(selectedGift.name)}</strong><br>Стоимость: 💎 ${Number(selectedGift.price)}`;document.getElementById("recipientUsername").value="";document.getElementById("giftModal").classList.remove("hidden")}
+function closeModal(){document.getElementById("giftModal").classList.add("hidden")}
+async function confirmGift(){
+ if(!selectedGift)return;const username=document.getElementById("recipientUsername").value.trim().replace(/^@/,"");if(!username){toast("Укажи username получателя");return}
+ const btn=document.getElementById("sendGiftButton");btn.disabled=true;btn.textContent="Отправляем...";
+ try{const {data,error}=await db.rpc("send_gift",{recipient_username:username,selected_gift:selectedGift.id});if(error)throw error;if(!data?.success)throw new Error("Не удалось отправить подарок");closeModal();toast("🎁 Подарок успешно отправлен!");await refreshAll()}
+ catch(e){toast(e.message)}finally{btn.disabled=false;btn.textContent="Отправить подарок"}
+}
+async function saveProfile(){
+ if(!currentUser)return;const username=document.getElementById("editUsername").value.trim();if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){toast("Неверный username");return}
+ try{
+  const file=document.getElementById("avatarFile").files[0];let avatar_url=currentProfile.avatar_url;
+  if(file){
+   if(file.size>2*1024*1024)throw new Error("Максимальный размер аватарки — 2 МБ");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Используй JPG, PNG или WebP");
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentUser.id+"/avatar."+ext;
+   const {error:uploadError}=await db.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type});if(uploadError)throw uploadError;
+   const {data:urlData}=db.storage.from("avatars").getPublicUrl(path);avatar_url=urlData.publicUrl+"?v="+Date.now();
+  }
+  const {error}=await db.from("profiles").update({username,avatar_url}).eq("id",currentUser.id);if(error)throw error;
+  document.getElementById("avatarFile").value="";await loadProfile();toast("Профиль сохранён!");
+ }catch(e){toast(e.message)}
+}
+async function loadCollection(){
+ const {data,error}=await db.from("user_gifts").select("id,created_at,gifts(name,image_url,rarity)").eq("recipient_id",currentUser.id).order("created_at",{ascending:false});if(error){toast(error.message);return}
+ document.getElementById("profileGiftCount").textContent=(data||[]).length;
+ document.getElementById("myCollection").innerHTML=(data||[]).map(item=>{const g=item.gifts;if(!g)return "";return `<div class="gift"><div class="gift-art">${g.image_url?`<img src="${escapeHTML(g.image_url)}" alt="">`:"🎁"}</div><h3>${escapeHTML(g.name)}</h3><div class="rarity">${escapeHTML(rarityNames[g.rarity]||g.rarity)}</div></div>`}).join("")||'<p class="muted">Коллекция пока пуста. Самое время получить первый подарок!</p>';
+}
+async function loadHistory(){
+ const el=document.getElementById("historyList");const {data,error}=await db.from("transactions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error){el.textContent=error.message;return}
+ el.innerHTML=(data||[]).map(t=>{const amount=Number(t.amount),color=amount>0?"#51dfad":amount<0?"#ff8b9b":"#aaa";return `<div class="list-item"><div><strong>${escapeHTML(t.description||t.transaction_type)}</strong><div class="small">${new Date(t.created_at).toLocaleString("ru-RU")}</div></div><strong style="color:${color}">${amount>0?"+":""}${amount} 💎</strong></div>`}).join("")||'<p class="muted">Операций пока нет.</p>';
+}
+async function adminChange(){
+ if(!isAdmin){toast("Нет доступа");return}const username=document.getElementById("adminUsername").value.trim().replace(/^@/,""),amount=Number(document.getElementById("adminAmount").value),reason=document.getElementById("adminReason").value.trim()||"Admin adjustment";
+ if(!username||!Number.isSafeInteger(amount)||amount===0){toast("Проверь username и количество 💎");return}
+ try{const {data,error}=await db.rpc("admin_change_diamonds",{target_username:username,amount,reason});if(error)throw error;if(!data?.success)throw new Error("Операция не выполнена");toast("Баланс успешно изменён!");await loadProfile();await loadHistory();await loadAdminUsers()}catch(e){toast(e.message)}
+}
+async function loadAdminUsers(){
+ if(!isAdmin)return;const el=document.getElementById("adminUsers");el.textContent="Загрузка...";
+ const {data,error}=await db.from("profiles").select("username,diamonds,created_at").order("created_at",{ascending:false}).limit(100);if(error){el.textContent=error.message;return}
+ el.innerHTML=(data||[]).map(u=>`<div class="list-item"><div><strong>@${escapeHTML(u.username)}</strong><div class="small">${new Date(u.created_at).toLocaleDateString("ru-RU")}</div></div><strong>💎 ${Number(u.diamonds).toLocaleString("ru-RU")}</strong></div>`).join("")||"Пользователей пока нет";
+}
+function showPage(page,button){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById("page-"+page).classList.remove("hidden");
+ document.querySelectorAll(".tabs .tab,.bottom-nav button").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active");
+ if(page==="profile")loadCollection();if(page==="history")loadHistory();if(page==="admin")loadAdminUsers();window.scrollTo({top:0,behavior:"smooth"});
+}
+initialize();
+</script>
+</body>
+</html>
