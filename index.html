@@ -70,6 +70,13 @@ label{font-size:13px;color:var(--muted);display:block;margin:13px 0 7px}
 .modal-box{width:100%;max-width:420px;background:#17151f;border:1px solid var(--line);border-radius:24px;padding:23px}
 .modal-box h2{margin-top:0}
 .notice{padding:12px 14px;background:#211a30;border-radius:12px;color:#d5c2ff;font-size:13px;margin:12px 0}
+.admin-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
+.admin-mode{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:13px 10px;border-radius:13px;font-weight:750}
+.admin-mode.active{background:#30204e;color:#e3d3ff;border-color:#8055d5}
+.admin-panel{margin-top:12px}
+.admin-summary{background:#171326;border:1px solid #44305f;border-radius:16px;padding:15px;margin:14px 0}
+.admin-summary strong{font-size:25px;color:#c5a5ff}
+.admin-danger{color:#ffb3bd;font-size:12px;line-height:1.5}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;background:#101016ed;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:10px 8px;z-index:5}
 .bottom-nav button{flex:1;max-width:140px;border:0;background:none;color:#89869a;padding:9px 3px;border-radius:12px;font-size:11px}
 .bottom-nav button.active{color:#c6a5ff;background:#261b39}
@@ -123,7 +130,8 @@ label{font-size:13px;color:var(--muted);display:block;margin:13px 0 7px}
         <div class="hero">
           <div class="small">WELCOME TO GIFTY</div>
           <h1>Дарить — это красиво. 🎁</h1>
-          <p>Находи подарки, удивляй друзей и собирай коллекцию.</p><br>
+          <p>Находи подарки, удивляй друзей и собирай коллекцию.</p>
+          <br>
           <button class="primary" onclick="showPage('gifts')">Открыть подарки →</button>
         </div>
         <div class="card">
@@ -160,7 +168,10 @@ label{font-size:13px;color:var(--muted);display:block;margin:13px 0 7px}
       </section>
 
       <section id="page-gifts" class="hidden">
-        <div class="hero"><h1>Подарки 🎁</h1><p>Выбери подарок и отправь его кому-нибудь особенному.</p></div>
+        <div class="hero">
+          <h1>Подарки 🎁</h1>
+          <p>Выбери подарок и отправь его кому-нибудь особенному.</p>
+        </div>
         <div class="grid" id="giftGrid"></div>
       </section>
 
@@ -176,16 +187,16 @@ label{font-size:13px;color:var(--muted);display:block;margin:13px 0 7px}
             </div>
           </div>
           <div class="stats">
-            <div class="stat">Баланс<strong>💎 <span id="profileBalance">0</span></strong></div>
-            <div class="stat">Подарки<strong>🎁 <span id="profileGiftCount">0</span></strong></div>
+            <div class="stat"><span class="muted small">Баланс</span><strong>💎 <span id="profileBalance">0</span></strong></div>
+            <div class="stat"><span class="muted small">Подарки</span><strong>🎁 <span id="profileGiftCount">0</span></strong></div>
           </div>
           <h3>Редактирование</h3>
           <label>Username</label>
-          <input id="editUsername">
+          <input id="editUsername" placeholder="username">
           <label>Аватарка</label>
           <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
-          <button class="primary" style="margin-top:12px" onclick="saveProfile()">Сохранить профиль</button>
-          <button class="secondary" style="margin-top:12px" onclick="logout()">Выйти из аккаунта</button>
+          <button class="primary" style="width:100%;margin-top:14px" onclick="saveProfile()">Сохранить профиль</button>
+          <button class="secondary" style="width:100%;margin-top:10px" onclick="logout()">Выйти из аккаунта</button>
         </div>
         <h2 class="section-title">Моя коллекция</h2>
         <div class="grid" id="myCollection"></div>
@@ -197,23 +208,66 @@ label{font-size:13px;color:var(--muted);display:block;margin:13px 0 7px}
       </section>
 
       <section id="page-admin" class="hidden">
-        <h2 class="section-title">Admin panel ⚙️</h2>
-        <div class="card">
-          <p class="muted">Управление экономикой GIFTY.</p>
-          <h3>Выдать или списать 💎</h3>
-          <label>Username пользователя</label>
-          <input id="adminUsername" placeholder="username">
-          <label>Количество 💎 (отрицательное число для списания)</label>
-          <input id="adminAmount" type="number" placeholder="100">
-          <label>Причина операции</label>
-          <input id="adminReason" placeholder="Бонус">
-          <button class="primary" style="margin-top:14px" onclick="adminChange()">Выполнить операцию</button>
-          <h3 class="section-title">Пользователи</h3>
-          <button class="secondary" onclick="loadAdminUsers()">Обновить список</button>
-          <div id="adminUsers" style="margin-top:12px">Загрузка...</div>
+        <div class="hero">
+          <h1>Admin panel ⚙️</h1>
+          <p>Управление экономикой GIFTY.</p>
         </div>
+
+        <div class="card">
+          <h3>Управление алмазами 💎</h3>
+
+          <div class="admin-modes">
+            <button type="button" class="admin-mode active" id="adminModeOne" onclick="setAdminMode('one')">👤 Одному</button>
+            <button type="button" class="admin-mode" id="adminModeAll" onclick="setAdminMode('all')">🎉 Всем</button>
+          </div>
+
+          <div id="adminSinglePanel" class="admin-panel">
+            <label>Username пользователя</label>
+            <input id="adminUsername" placeholder="username">
+
+            <label>Количество 💎 (отрицательное число для списания)</label>
+            <input id="adminAmount" type="number" step="1" placeholder="100">
+
+            <label>Причина операции</label>
+            <input id="adminReason" placeholder="Бонус">
+
+            <button class="primary" id="adminSingleButton" style="width:100%;margin-top:15px" onclick="adminChange()">Выполнить операцию</button>
+          </div>
+
+          <div id="adminBulkPanel" class="admin-panel hidden">
+            <div class="notice">Массовая раздача начисляет одинаковое количество алмазов каждому зарегистрированному пользователю GIFTY.</div>
+
+            <label>Сколько алмазов начислить каждому?</label>
+            <input id="adminBulkAmount" type="number" min="1" step="1" placeholder="Например, 500">
+
+            <label>Причина раздачи</label>
+            <input id="adminBulkReason" maxlength="120" placeholder="Новогодний бонус 🎄">
+
+            <div class="admin-summary">
+              <div class="small">ПОЛУЧАТЕЛИ</div>
+              <strong id="adminBulkAudience">—</strong>
+              <div class="small">Все зарегистрированные пользователи</div>
+            </div>
+
+            <p class="admin-danger">Внимание: операция необратима. Каждый пользователь получит указанное количество алмазов. Перед начислением появится подтверждение.</p>
+
+            <button class="primary" id="adminBulkButton" style="width:100%;margin-top:12px" onclick="adminGrantAll()">🎁 Запустить раздачу</button>
+          </div>
+        </div>
+
+        <h3 class="section-title">Пользователи</h3>
+        <button class="secondary" onclick="loadAdminUsers()">Обновить список</button>
+        <div class="card" id="adminUsers" style="margin-top:12px">Загрузка...</div>
       </section>
     </main>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="active" onclick="showPage('home',this)"><span>⌂</span>Главная</button>
+    <button onclick="showPage('gifts',this)"><span>🎁</span>Подарки</button>
+    <button onclick="showPage('quests',this)"><span>💎</span>Задания</button>
+    <button onclick="showPage('profile',this)"><span>👤</span>Профиль</button>
+    <button onclick="showPage('history',this)"><span>📋</span>История</button>
   </div>
 </div>
 
@@ -223,49 +277,35 @@ label{font-size:13px;color:var(--muted);display:block;margin:13px 0 7px}
       <h2>Отправить подарок 🎁</h2>
       <button class="secondary" onclick="closeModal()">✕</button>
     </div>
-    <div id="modalGift"></div>
+    <div id="modalGift" class="notice"></div>
     <label>Username получателя</label>
-    <input id="recipientUsername" placeholder="Например, friend">
-    <button class="primary" id="sendGiftButton" style="width:100%;margin-top:15px" onclick="confirmGift()">Отправить подарок</button>
+    <input id="recipientUsername" placeholder="@username">
+    <button class="primary" id="sendGiftButton" style="width:100%;margin-top:16px" onclick="confirmGift()">Отправить подарок</button>
     <p class="small">Стоимость подарка будет списана с твоего баланса.</p>
   </div>
 </div>
 
 <div id="toast" class="hidden"></div>
 
-<div class="bottom-nav" id="bottomNav">
-  <button class="active" onclick="showPage('home',this)"><span>⌂</span>Главная</button>
-  <button onclick="showPage('gifts',this)"><span>🎁</span>Подарки</button>
-  <button onclick="showPage('quests',this)"><span>💎</span>Задания</button>
-  <button onclick="showPage('profile',this)"><span>👤</span>Профиль</button>
-  <button onclick="showPage('history',this)"><span>📋</span>История</button>
-</div>
-
 <script>
 const SUPABASE_URL="https://xanstwoyqhnhmkjkjyww.supabase.co";
 const SUPABASE_KEY="sb_publishable_joWhkjZl-48aUs_Nhnw-Ew_-X2FsYzP";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser=null;
-let currentProfile=null;
-let authMode="login";
-let isAdmin=false;
-let gifts=[];
-let selectedGift=null;
+let currentUser=null,currentProfile=null,gifts=[],selectedGift=null,authMode="login",isAdmin=false,toastTimer;
 
 const rarityNames={common:"Обычный",rare:"Редкий",epic:"Эпический",legendary:"Легендарный"};
 
 function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 }
 
-let toastTimer;
 function toast(message){
  const el=document.getElementById("toast");
  el.textContent=message;
  el.classList.remove("hidden");
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.classList.add("hidden"),3200);
+ toastTimer=setTimeout(()=>el.classList.add("hidden"),2800)
 }
 
 function setAuthMode(mode){
@@ -274,7 +314,7 @@ function setAuthMode(mode){
  document.getElementById("registerTab").classList.toggle("active",mode==="register");
  document.getElementById("usernameField").classList.toggle("hidden",mode!=="register");
  document.getElementById("authButton").textContent=mode==="login"?"Войти":"Создать аккаунт";
- document.getElementById("authInfo").textContent=mode==="login"?"Войди в свой аккаунт GIFTY.":"Придумай username, email и пароль.";
+ document.getElementById("authInfo").textContent=mode==="login"?"Войди в свой аккаунт GIFTY.":"Придумай username, email и пароль."
 }
 
 async function authenticate(){
@@ -297,7 +337,7 @@ async function authenticate(){
    else toast("Добро пожаловать в GIFTY!");
   }else{
    const {error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
+   if(error)throw error
   }
  }catch(e){toast(e.message)}
  finally{btn.disabled=false}
@@ -308,7 +348,7 @@ async function logout(){
  currentUser=null;
  currentProfile=null;
  document.getElementById("mainApp").classList.add("hidden");
- document.getElementById("authScreen").classList.remove("hidden");
+ document.getElementById("authScreen").classList.remove("hidden")
 }
 
 async function initialize(){
@@ -319,9 +359,9 @@ async function initialize(){
   if(event==="SIGNED_IN"&&session)setTimeout(()=>loadApp(session.user),0);
   if(event==="SIGNED_OUT"){
    document.getElementById("mainApp").classList.add("hidden");
-   document.getElementById("authScreen").classList.remove("hidden");
+   document.getElementById("authScreen").classList.remove("hidden")
   }
- });
+ })
 }
 
 async function loadApp(user){
@@ -343,16 +383,15 @@ async function loadApp(user){
 }
 
 async function refreshAll(){
- await Promise.all([loadGifts(),loadProfile(),loadHistory(),loadDailyQuests()]);
+ await Promise.all([loadGifts(),loadProfile(),loadHistory(),loadDailyQuests()])
 }
 
 async function loadProfile(){
  const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
  if(error)throw error;
-
  currentProfile=data;
- const balance=Number(data.diamonds);
 
+ const balance=Number(data.diamonds);
  document.getElementById("headerBalance").textContent=balance.toLocaleString("ru-RU");
  document.getElementById("homeBalance").textContent=balance.toLocaleString("ru-RU");
  document.getElementById("profileBalance").textContent=balance.toLocaleString("ru-RU");
@@ -360,14 +399,14 @@ async function loadProfile(){
  document.getElementById("profileUsername").textContent="@"+data.username;
  document.getElementById("editUsername").value=data.username;
 
- document.getElementById("profileAvatar").src=data.avatar_url||"https://api.dicebear.com/9.x/shapes/svg?seed="+encodeURIComponent(data.username);
+ document.getElementById("profileAvatar").src=data.avatar_url||"https://api.dicebear.com/9.x/shapes/svg?seed="+encodeURIComponent(data.username)
 }
 
 async function loadGifts(){
  const {data,error}=await db.from("gifts").select("*").eq("active",true).order("price");
  if(error)throw error;
  gifts=data||[];
- renderGifts();
+ renderGifts()
 }
 
 function giftCard(g){
@@ -382,26 +421,25 @@ function giftCard(g){
   <div class="small">${escapeHTML(g.description||"Подарок GIFTY")}</div>
   <div class="price">💎 ${Number(g.price).toLocaleString("ru-RU")}</div>
   <button class="primary" onclick="openGift('${g.id}')">Подарить</button>
- </div>`;
+ </div>`
 }
 
 function renderGifts(){
  const html=gifts.map(giftCard).join("");
  document.getElementById("giftGrid").innerHTML=html||'<p class="muted">Подарков пока нет.</p>';
- document.getElementById("homeGifts").innerHTML=gifts.slice(0,4).map(giftCard).join("");
+ document.getElementById("homeGifts").innerHTML=gifts.slice(0,4).map(giftCard).join("")
 }
 
 function openGift(id){
  selectedGift=gifts.find(g=>g.id===id);
  if(!selectedGift)return;
-
  document.getElementById("modalGift").innerHTML=`<strong>${escapeHTML(selectedGift.name)}</strong><br>Стоимость: 💎 ${Number(selectedGift.price)}`;
  document.getElementById("recipientUsername").value="";
- document.getElementById("giftModal").classList.remove("hidden");
+ document.getElementById("giftModal").classList.remove("hidden")
 }
 
 function closeModal(){
- document.getElementById("giftModal").classList.add("hidden");
+ document.getElementById("giftModal").classList.add("hidden")
 }
 
 async function confirmGift(){
@@ -421,27 +459,20 @@ async function confirmGift(){
 
   closeModal();
   toast("🎁 Подарок успешно отправлен!");
-  await refreshAll();
+  await refreshAll()
  }catch(e){toast(e.message)}
  finally{
   btn.disabled=false;
-  btn.textContent="Отправить подарок";
+  btn.textContent="Отправить подарок"
  }
 }
-
-/* DAILY QUESTS */
 
 function utcTodayRange(){
  const start=new Date();
  start.setUTCHours(0,0,0,0);
  const end=new Date(start);
  end.setUTCDate(end.getUTCDate()+1);
-
- return {
-  start:start.toISOString(),
-  end:end.toISOString(),
-  day:start.toISOString().slice(0,10)
- };
+ return {start:start.toISOString(),end:end.toISOString(),day:start.toISOString().slice(0,10)}
 }
 
 async function loadDailyQuests(){
@@ -454,26 +485,10 @@ async function loadDailyQuests(){
   const {day,start,end}=utcTodayRange();
 
   const [questResult,claimResult,sendResult,receiveResult]=await Promise.all([
-   db.from("daily_quests")
-    .select("id,quest_type,title,description,target_count,reward,quest_date")
-    .eq("quest_date",day)
-    .order("created_at"),
-
-   db.from("user_daily_quest_claims")
-    .select("quest_id")
-    .eq("user_id",currentUser.id),
-
-   db.from("user_gifts")
-    .select("id",{count:"exact",head:true})
-    .eq("sender_id",currentUser.id)
-    .gte("created_at",start)
-    .lt("created_at",end),
-
-   db.from("user_gifts")
-    .select("id",{count:"exact",head:true})
-    .eq("recipient_id",currentUser.id)
-    .gte("created_at",start)
-    .lt("created_at",end)
+   db.from("daily_quests").select("id,quest_type,title,description,target_count,reward,quest_date").eq("quest_date",day).order("created_at"),
+   db.from("user_daily_quest_claims").select("quest_id").eq("user_id",currentUser.id),
+   db.from("user_gifts").select("id",{count:"exact",head:true}).eq("sender_id",currentUser.id).gte("created_at",start).lt("created_at",end),
+   db.from("user_gifts").select("id",{count:"exact",head:true}).eq("recipient_id",currentUser.id).gte("created_at",start).lt("created_at",end)
   ]);
 
   if(questResult.error)throw questResult.error;
@@ -481,13 +496,12 @@ async function loadDailyQuests(){
 
   const quests=questResult.data||[];
   const claimed=new Set((claimResult.data||[]).map(x=>x.quest_id));
-
   const sent=sendResult.error?0:(sendResult.count||0);
   const received=receiveResult.error?0:(receiveResult.count||0);
 
   if(!quests.length){
    el.innerHTML='<div class="card">Сегодняшние задания ещё не опубликованы. Загляни немного позже!</div>';
-   return;
+   return
   }
 
   el.innerHTML=quests.map(q=>{
@@ -500,34 +514,32 @@ async function loadDailyQuests(){
    const action=done
     ?'<button class="secondary" disabled>✓ Награда получена</button>'
     :progress>=Number(q.target_count)
-      ?`<button class="primary" onclick="claimQuest('${q.id}',this)">Забрать ${Number(q.reward)} 💎</button>`
-      :'<button class="secondary" disabled>Выполни задание</button>';
+     ?`<button class="primary" onclick="claimQuest('${q.id}',this)">Забрать ${Number(q.reward)} 💎</button>`
+     :'<button class="secondary" disabled>Выполни задание</button>';
 
    return `<article class="quest-card ${done?'quest-done':''}">
     <div class="quest-icon">${icon}</div>
     <div class="row">
-     <span class="small">ЕЖЕДНЕВНОЕ ЗАДАНИЕ</span>
-     <span class="quest-reward">+${Number(q.reward)} 💎</span>
+      <span class="small">ЕЖЕДНЕВНОЕ ЗАДАНИЕ</span>
+      <span class="quest-reward">+${Number(q.reward)} 💎</span>
     </div>
     <h3>${escapeHTML(q.title)}</h3>
     <p>${escapeHTML(q.description)}</p>
     <div class="quest-progress"><span style="width:${done?100:ratio}%"></span></div>
     <div class="quest-meta">
-     <span>${done?'Выполнено':progressText}</span>
-     <span>${done?'Получено':ratio+'%'}</span>
+      <span>${done?'Выполнено':progressText}</span>
+      <span>${done?'Получено':ratio+'%'}</span>
     </div>
     ${action}
-   </article>`;
-  }).join("");
-
+   </article>`
+  }).join("")
  }catch(e){
-  el.innerHTML=`<div class="card">Не удалось загрузить задания: ${escapeHTML(e.message)}</div>`;
+  el.innerHTML=`<div class="card">Не удалось загрузить задания: ${escapeHTML(e.message)}</div>`
  }
 }
 
 async function claimQuest(questId,button){
  if(!currentUser)return;
-
  button.disabled=true;
  button.textContent="Проверяем...";
 
@@ -537,15 +549,10 @@ async function claimQuest(questId,button){
   if(!data||data.success!==true)throw new Error("Не удалось подтвердить награду");
 
   toast("Получено +"+Number(data.reward)+" 💎!");
-
-  await Promise.all([
-   loadDailyQuests(),
-   loadProfile(),
-   loadHistory()
-  ]);
+  await Promise.all([loadDailyQuests(),loadProfile(),loadHistory()]);
  }catch(e){
   toast(e.message);
-  await loadDailyQuests();
+  await loadDailyQuests()
  }
 }
 
@@ -553,10 +560,7 @@ async function saveProfile(){
  if(!currentUser)return;
 
  const username=document.getElementById("editUsername").value.trim();
- if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){
-  toast("Неверный username");
-  return;
- }
+ if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){toast("Неверный username");return}
 
  try{
   const file=document.getElementById("avatarFile").files[0];
@@ -573,7 +577,7 @@ async function saveProfile(){
    if(uploadError)throw uploadError;
 
    const {data:urlData}=db.storage.from("avatars").getPublicUrl(path);
-   avatar_url=urlData.publicUrl+"?v="+Date.now();
+   avatar_url=urlData.publicUrl+"?v="+Date.now()
   }
 
   const {error}=await db.from("profiles").update({username,avatar_url}).eq("id",currentUser.id);
@@ -586,11 +590,7 @@ async function saveProfile(){
 }
 
 async function loadCollection(){
- const {data,error}=await db.from("user_gifts")
-  .select("id,created_at,gifts(name,image_url,rarity)")
-  .eq("recipient_id",currentUser.id)
-  .order("created_at",{ascending:false});
-
+ const {data,error}=await db.from("user_gifts").select("id,created_at,gifts(name,image_url,rarity)").eq("recipient_id",currentUser.id).order("created_at",{ascending:false});
  if(error){toast(error.message);return}
 
  document.getElementById("profileGiftCount").textContent=(data||[]).length;
@@ -598,24 +598,17 @@ async function loadCollection(){
  document.getElementById("myCollection").innerHTML=(data||[]).map(item=>{
   const g=item.gifts;
   if(!g)return "";
-
   return `<div class="gift">
    <div class="gift-art">${g.image_url?`<img src="${escapeHTML(g.image_url)}" alt="">`:"🎁"}</div>
    <h3>${escapeHTML(g.name)}</h3>
    <div class="rarity">${escapeHTML(rarityNames[g.rarity]||g.rarity)}</div>
-  </div>`;
- }).join("")||'<p class="muted">Коллекция пока пуста. Самое время получить первый подарок!</p>';
+  </div>`
+ }).join("")||'<p class="muted">Коллекция пока пуста. Самое время получить первый подарок!</p>'
 }
 
 async function loadHistory(){
  const el=document.getElementById("historyList");
-
- const {data,error}=await db.from("transactions")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false})
-  .limit(50);
-
+ const {data,error}=await db.from("transactions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
  if(error){el.textContent=error.message;return}
 
  el.innerHTML=(data||[]).map(t=>{
@@ -628,9 +621,43 @@ async function loadHistory(){
     <div class="small">${new Date(t.created_at).toLocaleString("ru-RU")}</div>
    </div>
    <strong style="color:${color}">${amount>0?"+":""}${amount} 💎</strong>
-  </div>`;
- }).join("")||'<p class="muted">Операций пока нет.</p>';
+  </div>`
+ }).join("")||'<p class="muted">Операций пока нет.</p>'
 }
+
+/* ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ АДМИНКИ */
+
+function setAdminMode(mode){
+ const all=mode==="all";
+
+ document.getElementById("adminModeOne").classList.toggle("active",!all);
+ document.getElementById("adminModeAll").classList.toggle("active",all);
+
+ document.getElementById("adminSinglePanel").classList.toggle("hidden",all);
+ document.getElementById("adminBulkPanel").classList.toggle("hidden",!all);
+
+ if(all)loadAdminAudience()
+}
+
+/* ПОДСЧЁТ ПОЛЬЗОВАТЕЛЕЙ */
+
+async function loadAdminAudience(){
+ if(!isAdmin)return;
+
+ const el=document.getElementById("adminBulkAudience");
+ el.textContent="Считаем...";
+
+ const {count,error}=await db.from("profiles").select("id",{count:"exact",head:true});
+
+ if(error){
+  el.textContent="Недоступно";
+  return
+ }
+
+ el.textContent=Number(count||0).toLocaleString("ru-RU")
+}
+
+/* ВЫДАЧА АЛМАЗОВ ОДНОМУ ПОЛЬЗОВАТЕЛЮ */
 
 async function adminChange(){
  if(!isAdmin){toast("Нет доступа");return}
@@ -641,8 +668,12 @@ async function adminChange(){
 
  if(!username||!Number.isSafeInteger(amount)||amount===0){
   toast("Проверь username и количество 💎");
-  return;
+  return
  }
+
+ const btn=document.getElementById("adminSingleButton");
+ btn.disabled=true;
+ btn.textContent="Выполняем...";
 
  try{
   const {data,error}=await db.rpc("admin_change_diamonds",{target_username:username,amount,reason});
@@ -652,9 +683,78 @@ async function adminChange(){
   toast("Баланс успешно изменён!");
   await loadProfile();
   await loadHistory();
-  await loadAdminUsers();
- }catch(e){toast(e.message)}
+  await loadAdminUsers()
+ }catch(e){
+  toast(e.message)
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Выполнить операцию"
+ }
 }
+
+/* МАССОВАЯ РАЗДАЧА ВСЕМ ПОЛЬЗОВАТЕЛЯМ */
+
+async function adminGrantAll(){
+ if(!isAdmin){toast("Нет доступа");return}
+
+ const amount=Number(document.getElementById("adminBulkAmount").value);
+ const reason=document.getElementById("adminBulkReason").value.trim();
+
+ if(!Number.isSafeInteger(amount)||amount<=0){
+  toast("Укажи целое положительное количество алмазов");
+  return
+ }
+
+ if(!reason){
+  toast("Укажи причину раздачи");
+  return
+ }
+
+ const btn=document.getElementById("adminBulkButton");
+ const audience=document.getElementById("adminBulkAudience").textContent;
+
+ const message=`Запустить массовую раздачу?
+
+Каждому пользователю: ${amount.toLocaleString("ru-RU")} 💎
+Получателей: ${audience}
+Причина: ${reason}
+
+Операцию нельзя отменить.`;
+
+ if(!window.confirm(message))return;
+
+ btn.disabled=true;
+ btn.textContent="Начисляем всем...";
+
+ try{
+  const {data,error}=await db.rpc("admin_grant_diamonds_to_all",{
+   p_amount:amount,
+   p_reason:reason
+  });
+
+  if(error)throw error;
+  if(!data?.success)throw new Error("Массовая раздача не выполнена");
+
+  toast(`🎉 Готово! Алмазы начислены ${Number(data.users_count).toLocaleString("ru-RU")} пользователям.`);
+
+  document.getElementById("adminBulkAmount").value="";
+  document.getElementById("adminBulkReason").value="";
+
+  await Promise.all([
+   loadAdminAudience(),
+   loadAdminUsers(),
+   loadProfile(),
+   loadHistory()
+  ]);
+ }catch(e){
+  toast("Ошибка раздачи: "+e.message)
+ }finally{
+  btn.disabled=false;
+  btn.textContent="🎁 Запустить раздачу"
+ }
+}
+
+/* СПИСОК ПОЛЬЗОВАТЕЛЕЙ */
 
 async function loadAdminUsers(){
  if(!isAdmin)return;
@@ -662,12 +762,12 @@ async function loadAdminUsers(){
  const el=document.getElementById("adminUsers");
  el.textContent="Загрузка...";
 
- const {data,error}=await db.from("profiles")
-  .select("username,diamonds,created_at")
-  .order("created_at",{ascending:false})
-  .limit(100);
+ const {data,error}=await db.from("profiles").select("username,diamonds,created_at").order("created_at",{ascending:false}).limit(100);
 
- if(error){el.textContent=error.message;return}
+ if(error){
+  el.textContent=error.message;
+  return
+ }
 
  el.innerHTML=(data||[]).map(u=>`
   <div class="list-item">
@@ -677,16 +777,14 @@ async function loadAdminUsers(){
    </div>
    <strong>💎 ${Number(u.diamonds).toLocaleString("ru-RU")}</strong>
   </div>
- `).join("")||"Пользователей пока нет";
+ `).join("")||"Пользователей пока нет"
 }
+
+/* ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ */
 
 function showPage(page,button){
  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-
- const target=document.getElementById("page-"+page);
- if(!target)return;
-
- target.classList.remove("hidden");
+ document.getElementById("page-"+page).classList.remove("hidden");
 
  document.querySelectorAll(".tabs .tab,.bottom-nav button").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");
@@ -694,9 +792,13 @@ function showPage(page,button){
  if(page==="profile")loadCollection();
  if(page==="history")loadHistory();
  if(page==="quests")loadDailyQuests();
- if(page==="admin")loadAdminUsers();
 
- window.scrollTo({top:0,behavior:"smooth"});
+ if(page==="admin"){
+  loadAdminUsers();
+  loadAdminAudience()
+ }
+
+ window.scrollTo({top:0,behavior:"smooth"})
 }
 
 initialize();
